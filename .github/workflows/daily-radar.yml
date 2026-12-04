@@ -1,0 +1,81 @@
+name: Daily Bio Radar
+
+on:
+  schedule:
+    # 21:00 UTC = 06:00 KST — the digest is waiting when you wake up.
+    - cron: "0 21 * * *"
+  workflow_dispatch:
+    inputs:
+      lookback_hours:
+        description: "Look-back window in hours (blank = config.yml)"
+        required: false
+        default: ""
+
+# Needed to commit the state file, and to publish the digest to GitHub Pages.
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: daily-bio-radar
+  cancel-in-progress: false
+
+jobs:
+  radar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Build the digest
+        env:
+          NCBI_EMAIL: ${{ secrets.NCBI_EMAIL }}
+          # Add these secrets only for channels you enable in config.yml.
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          ARGS=""
+          if [ -n "${{ github.event.inputs.lookback_hours }}" ]; then
+            ARGS="--lookback-hours ${{ github.event.inputs.lookback_hours }}"
+          fi
+          python src/radar.py --config config.yml $ARGS
+
+      - name: Commit the digest and state
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs .radar/state.json
+          if git diff --cached --quiet; then
+            echo "Nothing changed; skipping commit."
+          else
+            git commit -m "chore: daily bio radar $(date -u +%Y-%m-%d)"
+            git push
+          fi
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs
+
+  deploy:
+    needs: radar
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
