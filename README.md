@@ -23,6 +23,9 @@ Built from the lessons of two production bots — [`pubmed-miner`](https://githu
 
 ## See it
 
+**Live page:** <https://partrita.github.io/daily-bio-radar/> — rebuilt every morning by the
+workflow below and served from GitHub Pages.
+
 The generated page (`docs/index.html`) looks like this: a dated header, then one section per
 source with compact cards — title, venue/authors, and a two-sentence abstract excerpt.
 
