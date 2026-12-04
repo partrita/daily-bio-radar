@@ -1,0 +1,82 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# daily-bio-radar configuration
+#
+# Fork the template, edit this file, enable Actions, done.
+# Everything here has a sensible default; delete a block to fall back to it.
+# ─────────────────────────────────────────────────────────────────────────────
+
+profile: "Antibody & biologics engineering"
+
+# How far back each run looks. Daily runs with 24-30 h catch timezone drift.
+lookback_hours: 30
+
+# Per-source and overall caps keep the digest readable.
+max_items_per_source: 8
+max_items_total: 20
+
+keywords:
+  # An item must contain at least one of these (case-insensitive).
+  # Leave empty to accept everything the queries return.
+  include:
+    - antibody
+    - nanobody
+    - VHH
+    - bispecific
+    - antibody-drug conjugate
+    - affinity maturation
+    - developability
+  # Any hit here drops the item — useful for noise you have already seen enough of.
+  exclude:
+    - "retraction"
+    - "correction to"
+
+sources:
+  pubmed:
+    enabled: true
+    queries:
+      - "antibody design"
+      - "nanobody"
+      - '"antibody language model"'
+      - "bispecific antibody"
+
+  # bioRxiv and medRxiv, searched through Europe PMC (no API key needed).
+  preprints:
+    enabled: true
+    servers: [biorxiv, medrxiv]
+    queries:
+      - "antibody"
+      - "nanobody"
+      - "bispecific"
+
+  clinicaltrials:
+    enabled: true
+    conditions:
+      - "inflammatory bowel disease"
+      - "oncology"
+    interventions:
+      - "antibody"
+      - "bispecific"
+
+outputs:
+  # A static HTML page, deployed to GitHub Pages by the workflow.
+  pages:
+    enabled: true
+    path: docs/index.html
+    title: "Daily Bio Radar"
+
+  # Set the matching repository secret to turn a channel on.
+  slack:
+    enabled: false
+    webhook_env: SLACK_WEBHOOK_URL
+
+  telegram:
+    enabled: false
+    token_env: TELEGRAM_BOT_TOKEN
+    chat_id_env: TELEGRAM_CHAT_ID
+
+  discord:
+    enabled: false
+    webhook_env: DISCORD_WEBHOOK_URL
+
+# Committed back by the workflow so the next run only sends new items.
+state_path: .radar/state.json

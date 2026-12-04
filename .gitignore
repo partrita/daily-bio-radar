@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Radar state and generated output are committed on purpose in the template.
+# Uncomment the next line if you prefer to keep the digest out of git.
+# .radar/state.json
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
