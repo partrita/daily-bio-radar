@@ -50,7 +50,6 @@ CLINICAL TRIAL
 Slack receives a header plus one section per item; Telegram and Discord receive a compact
 Markdown list. All three are optional and independently switchable.
 
----
 
 ## Five-minute setup
 
@@ -80,7 +79,6 @@ switch in `config.yml`:
 
 `NCBI_EMAIL` is optional but polite: NCBI gives better rate limits when it can contact you.
 
----
 
 ## Configuration
 
@@ -171,7 +169,6 @@ daily-bio-radar/
 └── .github/workflows/daily-radar.yml
 ```
 
----
 
 ## Local run
 
@@ -184,7 +181,6 @@ python -m unittest discover -s tests                  # 14 tests, no network
 
 Useful flags: `--lookback-hours 72`, `--force` (re-send seen items), `--no-state`.
 
----
 
 ## Troubleshooting
 
@@ -220,4 +216,4 @@ Useful flags: `--lookback-hours 72`, `--force` (re-send seen items), `--no-state
 
 ## License
 
-MIT © Kim Taeyun
+MIT

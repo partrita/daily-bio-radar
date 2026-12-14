@@ -22,6 +22,7 @@ import math
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -116,12 +117,31 @@ def keyword_filter(title: str, body: str, include: list[str], exclude: list[str]
     return sum(1 for term in include if term.lower() in low_all) >= 2
 
 
-def get_json(url: str, params: dict[str, Any] | None = None, timeout: int = 30) -> Any:
+RETRYABLE_HTTP_CODES = {429, 500, 502, 503, 504}
+
+
+def get_json(
+    url: str,
+    params: dict[str, Any] | None = None,
+    timeout: int = 30,
+    retries: int = 3,
+    backoff: float = 1.0,
+) -> Any:
     if params:
         url = f"{url}?{urllib.parse.urlencode(params)}"
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(request, timeout=timeout) as response:  # noqa: S310 - fixed hosts
-        return json.load(response)
+    for attempt in range(retries):
+        try:
+            with urllib.request.urlopen(request, timeout=timeout) as response:  # noqa: S310 - fixed hosts
+                return json.load(response)
+        except urllib.error.HTTPError as exc:
+            if exc.code not in RETRYABLE_HTTP_CODES or attempt == retries - 1:
+                raise
+        except (urllib.error.URLError, TimeoutError):
+            if attempt == retries - 1:
+                raise
+        time.sleep(backoff * (2**attempt))
+    raise RuntimeError("unreachable")
 
 
 def merge_config(defaults: dict[str, Any], loaded: dict[str, Any]) -> dict[str, Any]:
@@ -552,7 +572,10 @@ def main() -> int:
     generated = now.astimezone(KST)
 
     items, errors = collect(config, since)
-    if not items and errors:
+    enabled_sources = sum(
+        1 for name in ("pubmed", "preprints", "clinicaltrials") if config["sources"][name].get("enabled")
+    )
+    if enabled_sources and len(errors) >= enabled_sources:
         print("error: every source failed", file=sys.stderr)
         return 1
 

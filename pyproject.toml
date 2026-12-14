@@ -1,0 +1,9 @@
+[project]
+name = "daily-bio-radar"
+version = "0.1.0"
+description = "A fork-and-go literature, preprint and clinical-trial digest."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "PyYAML>=6.0",
+]

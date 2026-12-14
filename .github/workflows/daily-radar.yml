@@ -28,14 +28,14 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v7
 
-      - name: Set up Python
-        uses: actions/setup-python@v7
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
         with:
           python-version: "3.12"
-          cache: pip
+          enable-cache: true
 
       - name: Install dependencies
-        run: pip install -r requirements.txt
+        run: uv sync --frozen --no-dev
 
       - name: Build the digest
         env:
@@ -50,7 +50,7 @@ jobs:
           if [ -n "${{ github.event.inputs.lookback_hours }}" ]; then
             ARGS="--lookback-hours ${{ github.event.inputs.lookback_hours }}"
           fi
-          python src/radar.py --config config.yml $ARGS
+          uv run --frozen --no-dev src/radar.py --config config.yml $ARGS
 
       - name: Commit the digest and state
         run: |
